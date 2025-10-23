@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Search, ArrowRight, CheckCircle, AlertCircle, BarChart, PieChart } from 'lucide-react';
+import { Loader2, Search, ArrowRight, AlertCircle } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import { Badge } from '@/components/ui/badge';
@@ -56,14 +56,16 @@ export default function UrlAnalyserPage() {
       if (result.recommendedAction.includes('error')) {
         setError(result.recommendedAction);
         setAnalysis(null);
+        setIsLoading(false);
       } else {
-        setAnalysis(result);
+        // Instead of setting analysis state, redirect to dashboard
+        router.push('/');
       }
     } catch (e) {
       setError('An unexpected error occurred.');
-    } finally {
       setIsLoading(false);
-    }
+    } 
+    // No need to set loading to false if we are navigating away
   }
 
   if (isUserLoading || !user) {
@@ -86,7 +88,7 @@ export default function UrlAnalyserPage() {
                 AI-Powered URL Analyzer
               </CardTitle>
               <CardDescription>
-                Enter a company website to analyze its potential as a lead. The AI will assess its content, technology, and more.
+                Enter a company website to analyze its potential as a lead. You will be redirected to the dashboard after analysis.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -111,7 +113,7 @@ export default function UrlAnalyserPage() {
                         Analyzing...
                       </>
                     ) : (
-                      'Analyze'
+                      'Analyze and Go to Dashboard'
                     )}
                   </Button>
                 </form>
@@ -119,11 +121,11 @@ export default function UrlAnalyserPage() {
             </CardContent>
           </Card>
 
-          {isLoading && (
+          {isLoading && !analysis && (
              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-12 text-center shadow-sm">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                 <p className="mt-4 text-lg font-medium text-foreground">AI is analyzing the URL...</p>
-                <p className="text-muted-foreground">This may take a moment.</p>
+                <p className="text-muted-foreground">You will be redirected shortly.</p>
             </div>
           )}
 
@@ -141,62 +143,6 @@ export default function UrlAnalyserPage() {
             </Card>
           )}
 
-          {analysis && (
-            <div className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Analysis Results</CardTitle>
-                        <CardDescription>AI-generated insights based on the website content.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Card className="bg-muted/30">
-                                <CardHeader>
-                                    <CardTitle className="text-lg">Lead Potential</CardTitle>
-                                </CardHeader>
-                                <CardContent className="flex items-center justify-around">
-                                    <div className="text-center">
-                                        <p className="text-4xl font-bold text-primary">{analysis.leadPotential.overallScore}</p>
-                                        <p className="text-sm text-muted-foreground">Overall Score</p>
-                                    </div>
-                                    <div className="text-center">
-                                        <p className="text-4xl font-bold text-primary">{analysis.leadPotential.conversionProbability}%</p>
-                                        <p className="text-sm text-muted-foreground">Conversion Probability</p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                             <Card className="bg-muted/30">
-                                <CardHeader>
-                                    <CardTitle className="text-lg">Recommended Action</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <p className="flex items-start gap-2">
-                                        <ArrowRight className="h-5 w-5 flex-shrink-0 text-accent mt-1" />
-                                        <span className="font-medium text-foreground">{analysis.recommendedAction}</span>
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </div>
-                         <div>
-                            <h3 className="text-lg font-semibold mb-2">Identified Pain Points</h3>
-                             <div className="flex flex-wrap gap-2">
-                                {analysis.painPoints.map((point, index) => (
-                                    <Badge key={index} variant="secondary" className="text-sm">{point}</Badge>
-                                ))}
-                            </div>
-                        </div>
-                         <div>
-                            <h3 className="text-lg font-semibold mb-2">Technology Stack</h3>
-                             <div className="flex flex-wrap gap-2">
-                                {analysis.technologyStack.map((tech, index) => (
-                                    <Badge key={index} variant="outline" className="text-sm">{tech}</Badge>
-                                ))}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-          )}
         </div>
       </main>
     </div>
