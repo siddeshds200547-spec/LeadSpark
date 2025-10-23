@@ -44,7 +44,7 @@ export function SignupForm() {
     setError(null);
     try {
       await createUserWithEmailAndPassword(auth, values.email, values.password);
-      router.push('/');
+      router.push('/url-analyser');
     } catch (err: any) {
       setError(err.message);
     } finally {
