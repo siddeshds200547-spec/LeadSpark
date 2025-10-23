@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Header } from '@/app/components/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb } from 'lucide-react';
+import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import Link from 'next/link';
@@ -86,8 +86,8 @@ function AnalysisDisplay() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
                 <Users className="h-4 w-4 text-muted-foreground" />
@@ -107,7 +107,7 @@ function AnalysisDisplay() {
                  <p className="text-xs text-muted-foreground">Overall lead quality</p>
               </CardContent>
             </Card>
-            <Card>
+             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Hot Leads</CardTitle>
                 <Flame className="h-4 w-4 text-muted-foreground" />
@@ -115,6 +115,26 @@ function AnalysisDisplay() {
               <CardContent>
                 <div className="text-2xl font-bold">{analysis.hotLeads}</div>
                 <p className="text-xs text-muted-foreground">High-priority contacts</p>
+              </CardContent>
+            </Card>
+             <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Warm Leads</CardTitle>
+                <Thermometer className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{analysis.warmLeads}</div>
+                <p className="text-xs text-muted-foreground">Medium-priority contacts</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Cold Leads</CardTitle>
+                <Snowflake className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{analysis.coldLeads}</div>
+                <p className="text-xs text-muted-foreground">Low-priority contacts</p>
               </CardContent>
             </Card>
           </div>
