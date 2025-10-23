@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Rocket, LogOut, User as UserIcon } from 'lucide-react';
+import { Rocket, LogOut, User as UserIcon, Search, LayoutDashboard } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,6 +42,22 @@ export function Header() {
           </Link>
 
           <div className="flex items-center gap-4">
+             {user && (
+                <nav className="hidden items-center gap-4 md:flex">
+                  <Button variant="ghost" asChild>
+                     <Link href="/url-analyser">
+                      <Search className="mr-2 h-4 w-4" />
+                      URL Analyzer
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" asChild>
+                    <Link href="/">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </Link>
+                  </Button>
+                </nav>
+              )}
             {!isUserLoading && (
               <>
                 {user ? (
