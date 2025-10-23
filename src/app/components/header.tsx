@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Rocket, LogOut, User as UserIcon } from 'lucide-react';
+import { Rocket, LogOut, User as UserIcon, LayoutDashboard, Search } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useRouter } from 'next/navigation';
@@ -42,6 +43,22 @@ export function Header() {
           </Link>
 
           <div className="flex items-center gap-4">
+             {user && (
+              <nav className="hidden md:flex gap-4">
+                <Button variant="ghost" asChild>
+                  <Link href="/">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Dashboard
+                  </Link>
+                </Button>
+                <Button variant="ghost" asChild>
+                  <Link href="/url-analyser">
+                    <Search className="mr-2 h-4 w-4" />
+                    URL Analyser
+                  </Link>
+                </Button>
+              </nav>
+            )}
             {!isUserLoading && (
               <>
                 {user ? (
@@ -54,6 +71,15 @@ export function Header() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-56" align="end" forceMount>
+                       <DropdownMenuItem onClick={() => router.push('/')} className="md:hidden">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push('/url-analyser')} className="md:hidden">
+                        <Search className="mr-2 h-4 w-4" />
+                        <span>URL Analyser</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="md:hidden" />
                       <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />
                         <span>Log out</span>
