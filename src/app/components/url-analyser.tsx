@@ -16,12 +16,12 @@ import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import { leads as initialLeads, type Lead } from '@/app/data/leads';
 import { getConversionInsight } from '@/app/actions/get-insight';
 
-const LeadScoreChart = dynamic(() => import('./lead-score-chart').then(mod => mod.LeadScoreChart), {
+const LeadScoreChart = dynamic(() => import('@/app/components/lead-score-chart').then(mod => mod.LeadScoreChart), {
   ssr: false,
   loading: () => <div className="h-[250px] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
 });
 
-const LeadStatusChart = dynamic(() => import('./lead-status-chart').then(mod => mod.LeadStatusChart), {
+const LeadStatusChart = dynamic(() => import('@/app/components/lead-status-chart').then(mod => mod.LeadStatusChart), {
   ssr: false,
   loading: () => <div className="h-[250px] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
 });
