@@ -13,8 +13,11 @@ export async function getUrlAnalysis(input: UrlAnalyserInput): Promise<UrlAnalys
   } catch (error) {
     console.error("Error analysing URL:", error);
     return {
-      summary: "An error occurred while analyzing the URL. Please check the URL and try again.",
-      keywords: []
+      overallScore: 0,
+      conversionProbability: 0,
+      recommendedAction: "An error occurred while analyzing the URL. Please check the URL and try again.",
+      identifiedPainPoints: [],
+      technologyStack: []
     }
   }
 }
