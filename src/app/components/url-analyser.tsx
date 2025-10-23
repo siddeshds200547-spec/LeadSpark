@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -15,31 +15,29 @@ import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import { leads as initialLeads, type Lead } from '@/app/data/leads';
 import { getConversionInsight } from '@/app/actions/get-insight';
-import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const LeadScoreChart = dynamic(() => import('./lead-score-chart').then(mod => mod.LeadScoreChart), {
+  ssr: false,
+  loading: () => <div className="h-[250px] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+});
+
+const LeadStatusChart = dynamic(() => import('./lead-status-chart').then(mod => mod.LeadStatusChart), {
+  ssr: false,
+  loading: () => <div className="h-[250px] w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+});
+
 
 const formSchema = z.object({
   url: z.string().url({ message: "Please enter a valid URL." }),
 });
 
-const CHART_COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
-
-
 export function UrlAnalyser() {
   const [analysis, setAnalysis] = React.useState<UrlAnalyserOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
-  const router = useRouter();
 
-  // State for dashboard stats
   const [leads, setLeads] = React.useState<Lead[]>(initialLeads);
   const [insight, setInsight] = React.useState<string | null>(null);
   const [isInsightLoading, setIsInsightLoading] = React.useState(false);
-
-  const [isClient, setIsClient] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsClient(true);
-  }, []);
-
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -285,44 +283,22 @@ export function UrlAnalyser() {
                     </Card>
                 </div>
                  <div className="space-y-4">
-                  {isClient && (
-                    <>
-                      <Card>
-                          <CardHeader>
-                              <CardTitle>ML Lead Score Distribution</CardTitle>
-                          </CardHeader>
-                          <CardContent className="h-[250px] w-full">
-                            <ResponsiveContainer>
-                                  <BarChart data={leadScoreDistribution}>
-                                      <CartesianGrid strokeDasharray="3 3" />
-                                      <XAxis dataKey="name" />
-                                      <YAxis />
-                                      <Tooltip />
-                                      <Bar dataKey="count" fill="#8884d8" />
-                                  </BarChart>
-                              </ResponsiveContainer>
-                          </CardContent>
-                      </Card>
-                      <Card>
-                          <CardHeader>
-                              <CardTitle>Lead Status Distribution</CardTitle>
-                          </CardHeader>
-                          <CardContent className="h-[250px] w-full">
-                            <ResponsiveContainer>
-                                  <PieChart>
-                                      <Pie data={leadStatusDistribution} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                                          {leadStatusDistribution.map((entry, index) => (
-                                              <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                                          ))}
-                                      </Pie>
-                                      <Tooltip />
-                                      <Legend />
-                                  </PieChart>
-                              </ResponsiveContainer>
-                          </CardContent>
-                      </Card>
-                    </>
-                  )}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>ML Lead Score Distribution</CardTitle>
+                        </CardHeader>
+                        <CardContent className="h-[250px] w-full">
+                          <LeadScoreChart data={leadScoreDistribution} />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Lead Status Distribution</CardTitle>
+                        </CardHeader>
+                        <CardContent className="h-[250px] w-full">
+                          <LeadStatusChart data={leadStatusDistribution} />
+                        </CardContent>
+                    </Card>
                 </div>
             </CardContent>
           </Card>
