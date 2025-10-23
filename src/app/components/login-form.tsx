@@ -44,7 +44,7 @@ export function LoginForm() {
     setError(null);
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
-      router.push('/url-analyser');
+      router.push('/');
     } catch (err: any) {
       setError(err.message);
     } finally {
