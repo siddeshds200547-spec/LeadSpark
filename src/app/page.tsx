@@ -39,6 +39,11 @@ export default function Home() {
     setIsInsightLoading(true);
     setInsight(null);
     const scoredLeads = leads.filter(lead => lead.conversionLikelihood !== undefined);
+    if (scoredLeads.length === 0) {
+        setInsight("Score some leads first to generate an insight.");
+        setIsInsightLoading(false);
+        return;
+    }
     const result = await getConversionInsight({ leads: scoredLeads });
     setInsight(result.insight);
     setIsInsightLoading(false);
@@ -98,7 +103,7 @@ export default function Home() {
               ) : insight ? (
                 <p className="text-xs text-muted-foreground">{insight}</p>
               ) : (
-                <Button size="sm" onClick={handleInsight}>
+                <Button size="sm" onClick={handleInsight} disabled={!leads.some(l => l.conversionLikelihood)}>
                   <Zap className="mr-2 h-4 w-4" />
                   Generate Insight
                 </Button>
