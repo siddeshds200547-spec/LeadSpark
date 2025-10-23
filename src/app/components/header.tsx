@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Rocket, LogOut, User as UserIcon, LayoutDashboard, Search } from 'lucide-react';
+import { Rocket, LogOut, User as UserIcon, Search } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,7 +34,7 @@ export function Header() {
     <header className="border-b bg-card">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/url-analyser" className="flex items-center gap-2">
             <Rocket className="h-7 w-7 text-primary" />
             <h1 className="text-2xl font-bold text-foreground">
               LeadSpark
@@ -48,12 +48,6 @@ export function Header() {
                     <Link href="/url-analyser">
                       <Search className="mr-2 h-4 w-4" />
                       URL Analyser
-                    </Link>
-                  </Button>
-                  <Button variant="ghost" asChild>
-                    <Link href="/">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      Dashboard
                     </Link>
                   </Button>
                 </nav>

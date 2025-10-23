@@ -21,6 +21,7 @@ import { Loader2, Search, ArrowRight, AlertCircle } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 
 const formSchema = z.object({
   url: z.string().url({ message: 'Please enter a valid URL.' }),
@@ -56,16 +57,14 @@ export default function UrlAnalyserPage() {
       if (result.recommendedAction.includes('error')) {
         setError(result.recommendedAction);
         setAnalysis(null);
-        setIsLoading(false);
       } else {
-        // Instead of setting analysis state, redirect to dashboard
-        router.push('/');
+        setAnalysis(result);
       }
     } catch (e) {
       setError('An unexpected error occurred.');
+    } finally {
       setIsLoading(false);
-    } 
-    // No need to set loading to false if we are navigating away
+    }
   }
 
   if (isUserLoading || !user) {
@@ -88,7 +87,7 @@ export default function UrlAnalyserPage() {
                 AI-Powered URL Analyzer
               </CardTitle>
               <CardDescription>
-                Enter a company website to analyze its potential as a lead. You will be redirected to the dashboard after analysis.
+                Enter a company website to analyze its potential as a lead.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -113,7 +112,7 @@ export default function UrlAnalyserPage() {
                         Analyzing...
                       </>
                     ) : (
-                      'Analyze and Go to Dashboard'
+                      'Analyze'
                     )}
                   </Button>
                 </form>
@@ -121,11 +120,11 @@ export default function UrlAnalyserPage() {
             </CardContent>
           </Card>
 
-          {isLoading && !analysis && (
+          {isLoading && (
              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-12 text-center shadow-sm">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                 <p className="mt-4 text-lg font-medium text-foreground">AI is analyzing the URL...</p>
-                <p className="text-muted-foreground">You will be redirected shortly.</p>
+                <p className="text-muted-foreground">This may take a moment.</p>
             </div>
           )}
 
@@ -139,6 +138,57 @@ export default function UrlAnalyserPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-destructive">{error}</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {analysis && (
+            <Card className="shadow-sm animate-in fade-in-50">
+              <CardHeader>
+                <CardTitle>Analysis Results</CardTitle>
+                <CardDescription>
+                  AI-generated insights for the submitted URL.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Lead Potential</CardDescription>
+                      <CardTitle className="text-4xl">{analysis.leadPotential.overallScore}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-xs text-muted-foreground">
+                        Conversion Probability: {analysis.leadPotential.conversionProbability}%
+                      </div>
+                    </CardContent>
+                  </Card>
+                   <Card>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Recommended Action</CardDescription>
+                      <CardTitle className="text-lg leading-tight flex items-start gap-2 pt-2">
+                        <ArrowRight className="h-5 w-5 text-primary flex-shrink-0 mt-1" /> 
+                        <span>{analysis.recommendedAction}</span>
+                      </CardTitle>
+                    </CardHeader>
+                  </Card>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold mb-2">Identified Pain Points</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.painPoints.length > 0 ? analysis.painPoints.map((point, i) => (
+                      <Badge key={i} variant="secondary">{point}</Badge>
+                    )) : <p className="text-sm text-muted-foreground">No specific pain points identified.</p>}
+                  </div>
+                </div>
+                <div>
+                   <h3 className="text-lg font-semibold mb-2">Technology Stack</h3>
+                   <div className="flex flex-wrap gap-2">
+                    {analysis.technologyStack.length > 0 ? analysis.technologyStack.map((tech, i) => (
+                      <Badge key={i} variant="outline">{tech}</Badge>
+                    )) : <p className="text-sm text-muted-foreground">No technologies identified.</p>}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
