@@ -5,11 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Header } from '@/app/components/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake } from 'lucide-react';
+import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake, BarChart } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+
 
 function AnalysisDisplay() {
   const searchParams = useSearchParams();
@@ -27,9 +29,7 @@ function AnalysisDisplay() {
       const performAnalysis = async () => {
         try {
           const result = await getUrlAnalysis({ url });
-          // Check if the special error prefix is present in the insight.
           if (result.conversionInsight.startsWith('error: ')) {
-            // Extract the actual error message.
             setError(result.conversionInsight.replace('error: ', ''));
             setAnalysis(null);
           } else {
@@ -48,6 +48,12 @@ function AnalysisDisplay() {
       setIsLoading(false);
     }
   }, [url]);
+
+  const chartData = analysis ? [
+    { name: 'Hot', count: analysis.hotLeads, fill: 'hsl(var(--destructive))' },
+    { name: 'Warm', count: analysis.warmLeads, fill: 'hsl(var(--primary))' },
+    { name: 'Cold', count: analysis.coldLeads, fill: 'hsl(var(--muted-foreground))' },
+  ] : [];
 
   if (isLoading) {
     return (
@@ -82,7 +88,7 @@ function AnalysisDisplay() {
     return (
       <Card className="shadow-sm animate-in fade-in-50">
         <CardHeader>
-          <CardTitle>Analysis for: <span className="text-primary">{url}</span></CardTitle>
+          <CardTitle>Analysis Dashboard: <span className="text-primary">{url}</span></CardTitle>
           <CardDescription>
             AI-generated lead insights for the submitted URL.
           </CardDescription>
@@ -110,36 +116,64 @@ function AnalysisDisplay() {
               </CardContent>
             </Card>
              <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Hot Leads</CardTitle>
-                <Flame className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.hotLeads}</div>
-                <p className="text-xs text-muted-foreground">High-priority contacts</p>
-              </CardContent>
-            </Card>
-             <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Warm Leads</CardTitle>
-                <Thermometer className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.warmLeads}</div>
-                <p className="text-xs text-muted-foreground">Medium-priority contacts</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Cold Leads</CardTitle>
-                <Snowflake className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.coldLeads}</div>
-                <p className="text-xs text-muted-foreground">Low-priority contacts</p>
-              </CardContent>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <CardTitle className="text-sm font-medium">Lead Distribution</CardTitle>
+                    <BarChart className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="h-[100px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <RechartsBarChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                                <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                                <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: 'hsl(var(--background))',
+                                        borderColor: 'hsl(var(--border))',
+                                        color: 'hsl(var(--foreground))',
+                                        borderRadius: 'var(--radius)',
+                                    }}
+                                    cursor={{fill: 'hsl(var(--accent))', opacity: 0.1}}
+                                />
+                                <Bar dataKey="count" radius={[4, 4, 0, 0]} />
+                            </RechartsBarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </CardContent>
             </Card>
           </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Hot Leads</CardTitle>
+                        <Flame className="h-4 w-4 text-destructive" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-destructive">{analysis.hotLeads}</div>
+                        <p className="text-xs text-muted-foreground">High-priority contacts</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Warm Leads</CardTitle>
+                        <Thermometer className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-primary">{analysis.warmLeads}</div>
+                        <p className="text-xs text-muted-foreground">Medium-priority contacts</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm font-medium">Cold Leads</CardTitle>
+                        <Snowflake className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-muted-foreground">{analysis.coldLeads}</div>
+                        <p className="text-xs text-muted-foreground">Low-priority contacts</p>
+                    </CardContent>
+                </Card>
+            </div>
           <Card>
             <CardHeader className="pb-2">
                 <CardDescription className="flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Conversion Insight</CardDescription>
