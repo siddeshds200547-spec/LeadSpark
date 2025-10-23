@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'URL Analyser',
-  description: 'AI-Powered URL Content Analysis',
+  title: 'LeadSpark',
+  description: 'AI-Powered Lead Scoring and Analysis',
 };
 
 export default function RootLayout({

@@ -42,9 +42,10 @@ import { getLeadScore } from '@/app/actions/score-lead';
 
 type DashboardClientProps = {
   initialLeads: Lead[];
+  onLeadsChange: (leads: Lead[]) => void;
 };
 
-export function DashboardClient({ initialLeads }: DashboardClientProps) {
+export function DashboardClient({ initialLeads, onLeadsChange }: DashboardClientProps) {
   const [leads, setLeads] = React.useState<Lead[]>(initialLeads);
   const [loadingStates, setLoadingStates] = React.useState<Record<string, boolean>>({});
   const { toast } = useToast();
@@ -63,13 +64,13 @@ export function DashboardClient({ initialLeads }: DashboardClientProps) {
         jobTitle: leadToScore.jobTitle,
       });
 
-      setLeads(prevLeads => 
-        prevLeads.map(l =>
-          l.id === leadId
-            ? { ...l, conversionLikelihood: scoreResult.conversionLikelihood, reasoning: scoreResult.reasoning }
-            : l
-        )
+      const updatedLeads = leads.map(l =>
+        l.id === leadId
+          ? { ...l, conversionLikelihood: scoreResult.conversionLikelihood, reasoning: scoreResult.reasoning }
+          : l
       );
+      setLeads(updatedLeads);
+      onLeadsChange(updatedLeads);
     }
     
     setLoadingStates(prev => ({ ...prev, [leadId]: false }));
