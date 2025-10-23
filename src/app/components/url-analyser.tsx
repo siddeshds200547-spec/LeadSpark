@@ -176,29 +176,7 @@ export function UrlAnalyser() {
                 </CardContent>
               </Card>
             </div>
-            <div className="space-y-4">
-                <div>
-                <h3 className="font-semibold mb-2">Summary</h3>
-                <p className="text-sm text-muted-foreground">{analysis.summary}</p>
-                </div>
-                <div>
-                <h3 className="font-semibold mb-2">Keywords</h3>
-                <div className="flex flex-wrap gap-2">
-                    {analysis.keywords.map((keyword, index) => (
-                    <Badge key={index} variant="secondary">
-                        {keyword}
-                    </Badge>
-                    ))}
-                </div>
-                </div>
-            </div>
           </CardContent>
-          <CardFooter>
-            <Button onClick={() => router.push('/')}>
-              <LayoutDashboard className="mr-2 h-4 w-4" />
-              View Dashboard
-            </Button>
-          </CardFooter>
         </Card>
       )}
     </div>
