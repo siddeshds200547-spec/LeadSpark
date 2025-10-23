@@ -24,6 +24,9 @@ const UrlAnalyserOutputSchema = z.object({
   warmLeads: z.number().describe('The estimated number of "warm leads" that have shown some interest but are not ready for immediate engagement.'),
   coldLeads: z.number().describe('The estimated number of "cold leads" that have not yet shown interest.'),
   conversionInsight: z.string().describe('A key insight or piece of advice on how to best approach converting these leads.'),
+  hotLeadAction: z.string().describe("The recommended first action to take for a 'hot lead' from this company. (e.g., 'Send personalized demo invitation')."),
+  warmLeadAction: z.string().describe("The recommended first action for a 'warm lead'. (e.g., 'Add to newsletter, send case study')."),
+  coldLeadAction: z.string().describe("The recommended first action for a 'cold lead'. (e.g., 'Add to low-priority outreach list')."),
 });
 export type UrlAnalyserOutput = z.infer<typeof UrlAnalyserOutputSchema>;
 
@@ -62,16 +65,19 @@ const prompt = ai.definePrompt({
   name: 'urlAnalyserPrompt',
   input: { schema: z.object({ textContent: z.string() }) },
   output: { schema: UrlAnalyserOutputSchema },
-  prompt: `You are a world-class marketing and sales analyst. Your task is to analyze the text content of a company's website to assess its potential for generating sales leads for a B2B SaaS company.
+  prompt: `You are a world-class marketing and sales analyst for a B2B SaaS company. Analyze the text content of a potential customer's website to create a lead generation and conversion strategy.
 
-Based on the website text provided, you must estimate the following metrics. Be creative and infer these values based on the language, industry, and apparent size of the company. The sum of hot, warm, and cold leads should equal the total leads.
+Based on the website text, you must estimate the following metrics and define clear, actionable next steps. Be creative and infer these values based on the language, industry, and apparent size of the company. The sum of hot, warm, and cold leads should equal the total leads.
 
-- **Total Leads:** Based on the company's description, how many potential individual contacts or leads could you reasonably expect to engage with at this company? (e.g., a small startup might be 1-5, a large enterprise could be 50+).
-- **Average Lead Score (0-100):** What is the average quality of a lead from this company? A high score means they are a great fit for our B2B SaaS product. Consider factors like their industry, stated goals, and business model.
-- **Hot Leads:** Of the total leads, how many would you classify as "hot leads" - individuals or departments that seem to have an immediate need or high potential for conversion?
-- **Warm Leads:** Of the total leads, how many are "warm leads" - those who have shown some interest or fit the profile but aren't ready for immediate outreach.
-- **Cold Leads:** Of the total leads, how many are "cold leads" - those who fit the general target audience but have shown no direct interest yet.
-- **Conversion Insight:** Provide one single, actionable sentence of advice on the best way to approach and convert the leads from this company.
+- **Total Leads:** How many potential individual contacts could we engage with at this company?
+- **Average Lead Score (0-100):** What is the average quality of a lead from this company? A high score means they are a great fit.
+- **Hot Leads:** How many contacts are "hot leads" with an immediate need?
+- **Warm Leads:** How many are "warm leads" who show interest but aren't ready for outreach?
+- **Cold Leads:** How many are "cold leads" who fit the profile but have no direct interest?
+- **Conversion Insight:** Provide one single, actionable sentence of high-level advice for converting leads from this company.
+- **Hot Lead Action:** What is the best, specific first action for a 'hot lead'? (e.g., 'Send personalized demo invitation email').
+- **Warm Lead Action:** What is the best, specific first action for a 'warm lead'? (e.g., 'Add to "Fintech" newsletter, send case study in 2 weeks').
+- **Cold Lead Action:** What is the best, specific first action for a 'cold lead'? (e.g., 'Add to low-priority automated email sequence').
 
 Analyze the following website content:
 ---

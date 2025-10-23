@@ -16,6 +16,7 @@ export async function getUrlAnalysis(input: UrlAnalyserInput): Promise<UrlAnalys
     // Pass the specific error message from the flow to the UI.
     const errorMessage = error.message || "An error occurred while analyzing the URL. Please try again.";
 
+    // Ensure the returned object matches the schema, even on error
     return {
       totalLeads: 0,
       averageScore: 0,
@@ -23,6 +24,9 @@ export async function getUrlAnalysis(input: UrlAnalyserInput): Promise<UrlAnalys
       warmLeads: 0,
       coldLeads: 0,
       conversionInsight: `error: ${errorMessage}`,
+      hotLeadAction: '',
+      warmLeadAction: '',
+      coldLeadAction: '',
     }
   }
 }

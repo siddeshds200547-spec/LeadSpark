@@ -4,13 +4,14 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Header } from '@/app/components/header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake, BarChart } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake, BarChart, Workflow, PlayCircle } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { useToast } from "@/hooks/use-toast";
 
 
 function AnalysisDisplay() {
@@ -20,6 +21,7 @@ function AnalysisDisplay() {
   const [analysis, setAnalysis] = useState<UrlAnalyserOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (url) {
@@ -48,6 +50,13 @@ function AnalysisDisplay() {
       setIsLoading(false);
     }
   }, [url]);
+
+  const handleTriggerAction = (action: string, leadType: string) => {
+    toast({
+        title: "Action Triggered!",
+        description: `Workflow started for ${leadType} leads: "${action}"`,
+    });
+  };
 
   const chartData = analysis ? [
     { name: 'Hot', count: analysis.hotLeads, fill: 'hsl(var(--destructive))' },
@@ -86,111 +95,141 @@ function AnalysisDisplay() {
 
   if (analysis) {
     return (
-      <Card className="shadow-sm animate-in fade-in-50">
-        <CardHeader>
-          <CardTitle>Analysis Dashboard: <span className="text-primary">{url}</span></CardTitle>
-          <CardDescription>
-            AI-generated lead insights for the submitted URL.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-             <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.totalLeads}</div>
-                <p className="text-xs text-muted-foreground">Estimated potential contacts</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-                <Star className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{analysis.averageScore}/100</div>
-                 <p className="text-xs text-muted-foreground">Overall lead quality</p>
-              </CardContent>
-            </Card>
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">Lead Distribution</CardTitle>
-                    <BarChart className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[100px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <RechartsBarChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                                <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                <Tooltip
-                                    contentStyle={{
-                                        backgroundColor: 'hsl(var(--background))',
-                                        borderColor: 'hsl(var(--border))',
-                                        color: 'hsl(var(--foreground))',
-                                        borderRadius: 'var(--radius)',
-                                    }}
-                                    cursor={{fill: 'hsl(var(--accent))', opacity: 0.1}}
-                                />
-                                <Bar dataKey="count" radius={[4, 4, 0, 0]} />
-                            </RechartsBarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </CardContent>
-            </Card>
-          </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="animate-in fade-in-50">
+        <Card className="mb-6">
+            <CardHeader>
+                <CardTitle>Analysis Dashboard: <span className="text-primary break-all">{url}</span></CardTitle>
+                <CardDescription>
+                    AI-generated lead insights and automated action triggers.
+                </CardDescription>
+            </CardHeader>
+             <CardContent>
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">Hot Leads</CardTitle>
-                        <Flame className="h-4 w-4 text-destructive" />
+                    <CardHeader className="pb-2">
+                        <CardDescription className="flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Global Conversion Insight</CardDescription>
+                        <CardTitle className="text-lg leading-tight pt-1">
+                        {analysis.conversionInsight}
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-destructive">{analysis.hotLeads}</div>
-                        <p className="text-xs text-muted-foreground">High-priority contacts</p>
+                </Card>
+            </CardContent>
+        </Card>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2 grid gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{analysis.totalLeads}</div>
+                            <p className="text-xs text-muted-foreground">Estimated potential contacts</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium">Average Score</CardTitle>
+                            <Star className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{analysis.averageScore}/100</div>
+                            <p className="text-xs text-muted-foreground">Overall lead quality</p>
+                        </CardContent>
+                    </Card>
+                </div>
+                <Card>
+                    <CardHeader>
+                         <CardTitle>Automated Actions</CardTitle>
+                        <CardDescription>Trigger workflows based on lead segment.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <Card className="bg-destructive/5 border-destructive/20">
+                             <CardHeader className="flex flex-row items-center gap-4">
+                                <div className="flex-shrink-0"><Flame className="h-6 w-6 text-destructive" /></div>
+                                <div className="flex-grow">
+                                    <CardTitle className="text-base">Hot Leads ({analysis.hotLeads})</CardTitle>
+                                    <CardDescription className="text-destructive">{analysis.hotLeadAction}</CardDescription>
+                                </div>
+                             </CardHeader>
+                             <CardFooter>
+                                <Button size="sm" variant="destructive" onClick={() => handleTriggerAction(analysis.hotLeadAction, 'Hot')}>
+                                    <PlayCircle className="mr-2 h-4 w-4" />
+                                    Trigger Action
+                                </Button>
+                             </CardFooter>
+                        </Card>
+                         <Card className="bg-primary/5 border-primary/20">
+                             <CardHeader className="flex flex-row items-center gap-4">
+                                <div className="flex-shrink-0"><Thermometer className="h-6 w-6 text-primary" /></div>
+                                <div className="flex-grow">
+                                    <CardTitle className="text-base">Warm Leads ({analysis.warmLeads})</CardTitle>
+                                    <CardDescription className="text-primary">{analysis.warmLeadAction}</CardDescription>
+                                </div>
+                             </CardHeader>
+                              <CardFooter>
+                                <Button size="sm" onClick={() => handleTriggerAction(analysis.warmLeadAction, 'Warm')}>
+                                    <PlayCircle className="mr-2 h-4 w-4" />
+                                    Trigger Action
+                                </Button>
+                             </CardFooter>
+                        </Card>
+                         <Card>
+                             <CardHeader className="flex flex-row items-center gap-4">
+                                <div className="flex-shrink-0"><Snowflake className="h-6 w-6 text-muted-foreground" /></div>
+                                <div className="flex-grow">
+                                    <CardTitle className="text-base">Cold Leads ({analysis.coldLeads})</CardTitle>
+                                    <CardDescription>{analysis.coldLeadAction}</CardDescription>
+                                </div>
+                             </CardHeader>
+                             <CardFooter>
+                                <Button size="sm" variant="secondary" onClick={() => handleTriggerAction(analysis.coldLeadAction, 'Cold')}>
+                                    <PlayCircle className="mr-2 h-4 w-4" />
+                                    Trigger Action
+                                </Button>
+                             </CardFooter>
+                        </Card>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">Warm Leads</CardTitle>
-                        <Thermometer className="h-4 w-4 text-primary" />
+
+            </div>
+            <div className="lg:col-span-1">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Lead Distribution</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-primary">{analysis.warmLeads}</div>
-                        <p className="text-xs text-muted-foreground">Medium-priority contacts</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium">Cold Leads</CardTitle>
-                        <Snowflake className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-muted-foreground">{analysis.coldLeads}</div>
-                        <p className="text-xs text-muted-foreground">Low-priority contacts</p>
+                        <div className="h-[200px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <RechartsBarChart data={chartData} layout="vertical" margin={{ top: 5, right: 0, left: 0, bottom: 5 }}>
+                                    <XAxis type="number" hide />
+                                    <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} stroke="#888888" fontSize={12} width={50}/>
+                                    <Tooltip
+                                        contentStyle={{
+                                            backgroundColor: 'hsl(var(--background))',
+                                            borderColor: 'hsl(var(--border))',
+                                            color: 'hsl(var(--foreground))',
+                                            borderRadius: 'var(--radius)',
+                                        }}
+                                        cursor={{fill: 'hsl(var(--accent))', fillOpacity: 0.1}}
+                                    />
+                                    <Bar dataKey="count" radius={[0, 4, 4, 0]} />
+                                </RechartsBarChart>
+                            </ResponsiveContainer>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
-          <Card>
-            <CardHeader className="pb-2">
-                <CardDescription className="flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Conversion Insight</CardDescription>
-                <CardTitle className="text-lg leading-tight pt-1">
-                  {analysis.conversionInsight}
-                </CardTitle>
-              </CardHeader>
-          </Card>
-          
-           <Button asChild variant="secondary" className="mt-4">
-             <Link href="/url-analyser">
-                <Search className="mr-2 h-4 w-4" />
-                Analyze Another URL
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+        </div>
+
+        <Button asChild variant="secondary" className="mt-6">
+            <Link href="/url-analyser">
+            <Search className="mr-2 h-4 w-4" />
+            Analyze Another URL
+        </Link>
+        </Button>
+      </div>
     );
   }
 
@@ -219,7 +258,7 @@ export default function AnalysisPage() {
     <div className="flex min-h-screen w-full flex-col">
       <Header />
       <main className="flex-1 bg-muted/20">
-        <div className="container mx-auto max-w-4xl py-8 px-4">
+        <div className="container mx-auto max-w-6xl py-8 px-4">
           <Suspense fallback={<Loader2 className="h-8 w-8 animate-spin text-primary" />}>
             <AnalysisDisplay />
           </Suspense>
