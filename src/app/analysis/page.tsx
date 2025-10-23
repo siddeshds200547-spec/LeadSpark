@@ -27,14 +27,16 @@ function AnalysisDisplay() {
       const performAnalysis = async () => {
         try {
           const result = await getUrlAnalysis({ url });
-          if (result.conversionInsight.includes('error')) {
-            setError(result.conversionInsight);
+          // Check if the special error prefix is present in the insight.
+          if (result.conversionInsight.startsWith('error: ')) {
+            // Extract the actual error message.
+            setError(result.conversionInsight.replace('error: ', ''));
             setAnalysis(null);
           } else {
             setAnalysis(result);
           }
-        } catch (e) {
-          setError('An unexpected error occurred during analysis.');
+        } catch (e: any) {
+          setError(e.message || 'An unexpected error occurred during analysis.');
         } finally {
           setIsLoading(false);
         }
@@ -68,7 +70,7 @@ function AnalysisDisplay() {
         </CardHeader>
         <CardContent>
           <p className="text-destructive">{error}</p>
-          <Button asChild variant="link" className="px-0">
+          <Button asChild variant="link" className="px-0 mt-2">
              <Link href="/url-analyser">Try another URL</Link>
           </Button>
         </CardContent>

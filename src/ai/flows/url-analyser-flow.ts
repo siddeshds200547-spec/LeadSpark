@@ -30,17 +30,23 @@ export type UrlAnalyserOutput = z.infer<typeof UrlAnalyserOutputSchema>;
 
 async function getWebsiteText(url: string): Promise<string> {
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
         if (!response.ok) {
-            throw new Error(`Failed to fetch URL: ${response.statusText}`);
+            // This will be caught by the try/catch block
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
         const html = await response.text();
         const dom = new JSDOM(html);
+        
+        // Remove script and style elements
+        dom.window.document.querySelectorAll('script, style').forEach(element => element.remove());
+        
         const text = dom.window.document.body.textContent || '';
-        // Return a manageable chunk of text
+        // Return a manageable chunk of text, cleaned up.
         return text.replace(/\s+/g, ' ').trim().slice(0, 8000);
     } catch (error) {
         console.error('Error fetching or parsing URL content:', error);
+        // This specific error message is crucial for the UI to display a helpful message.
         throw new Error('Could not retrieve content from the provided URL. Please check if it is a valid, public website.');
     }
 }
