@@ -17,11 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Search, ArrowRight, AlertCircle } from 'lucide-react';
-import { getUrlAnalysis } from '@/app/actions/analyse-url';
-import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
+import { Loader2, Search } from 'lucide-react';
 
 const formSchema = z.object({
   url: z.string().url({ message: 'Please enter a valid URL.' }),
@@ -30,9 +26,7 @@ const formSchema = z.object({
 export default function UrlAnalyserPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const [analysis, setAnalysis] = useState<UrlAnalyserOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -49,22 +43,8 @@ export default function UrlAnalyserPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setAnalysis(null);
-    setError(null);
-    
-    try {
-      const result = await getUrlAnalysis({ url: values.url });
-      if (result.recommendedAction.includes('error')) {
-        setError(result.recommendedAction);
-        setAnalysis(null);
-      } else {
-        setAnalysis(result);
-      }
-    } catch (e) {
-      setError('An unexpected error occurred.');
-    } finally {
-      setIsLoading(false);
-    }
+    const analysisUrl = `/analysis?url=${encodeURIComponent(values.url)}`;
+    router.push(analysisUrl);
   }
 
   if (isUserLoading || !user) {
@@ -119,80 +99,6 @@ export default function UrlAnalyserPage() {
               </Form>
             </CardContent>
           </Card>
-
-          {isLoading && (
-             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-12 text-center shadow-sm">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="mt-4 text-lg font-medium text-foreground">AI is analyzing the URL...</p>
-                <p className="text-muted-foreground">This may take a moment.</p>
-            </div>
-          )}
-
-          {error && (
-            <Card className="border-destructive bg-destructive/10">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-destructive">
-                  <AlertCircle className="h-5 w-5" />
-                  Analysis Failed
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-destructive">{error}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {analysis && (
-            <Card className="shadow-sm animate-in fade-in-50">
-              <CardHeader>
-                <CardTitle>Analysis Results</CardTitle>
-                <CardDescription>
-                  AI-generated insights for the submitted URL.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardDescription>Lead Potential</CardDescription>
-                      <CardTitle className="text-4xl">{analysis.leadPotential.overallScore}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-xs text-muted-foreground">
-                        Conversion Probability: {analysis.leadPotential.conversionProbability}%
-                      </div>
-                    </CardContent>
-                  </Card>
-                   <Card>
-                    <CardHeader className="pb-2">
-                      <CardDescription>Recommended Action</CardDescription>
-                      <CardTitle className="text-lg leading-tight flex items-start gap-2 pt-2">
-                        <ArrowRight className="h-5 w-5 text-primary flex-shrink-0 mt-1" /> 
-                        <span>{analysis.recommendedAction}</span>
-                      </CardTitle>
-                    </CardHeader>
-                  </Card>
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Identified Pain Points</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {analysis.painPoints.length > 0 ? analysis.painPoints.map((point, i) => (
-                      <Badge key={i} variant="secondary">{point}</Badge>
-                    )) : <p className="text-sm text-muted-foreground">No specific pain points identified.</p>}
-                  </div>
-                </div>
-                <div>
-                   <h3 className="text-lg font-semibold mb-2">Technology Stack</h3>
-                   <div className="flex flex-wrap gap-2">
-                    {analysis.technologyStack.length > 0 ? analysis.technologyStack.map((tech, i) => (
-                      <Badge key={i} variant="outline">{tech}</Badge>
-                    )) : <p className="text-sm text-muted-foreground">No technologies identified.</p>}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
         </div>
       </main>
     </div>
