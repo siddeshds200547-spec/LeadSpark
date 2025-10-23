@@ -34,6 +34,13 @@ export function UrlAnalyser() {
   const [insight, setInsight] = React.useState<string | null>(null);
   const [isInsightLoading, setIsInsightLoading] = React.useState(false);
 
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -278,40 +285,44 @@ export function UrlAnalyser() {
                     </Card>
                 </div>
                  <div className="space-y-4">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>ML Lead Score Distribution</CardTitle>
-                        </CardHeader>
-                        <CardContent className="h-[250px] w-full">
-                           <ResponsiveContainer>
-                                <BarChart data={leadScoreDistribution}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="name" />
-                                    <YAxis />
-                                    <Tooltip />
-                                    <Bar dataKey="count" fill="#8884d8" />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Lead Status Distribution</CardTitle>
-                        </CardHeader>
-                        <CardContent className="h-[250px] w-full">
-                           <ResponsiveContainer>
-                                <PieChart>
-                                    <Pie data={leadStatusDistribution} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                                         {leadStatusDistribution.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip />
-                                    <Legend />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </CardContent>
-                    </Card>
+                  {isClient && (
+                    <>
+                      <Card>
+                          <CardHeader>
+                              <CardTitle>ML Lead Score Distribution</CardTitle>
+                          </CardHeader>
+                          <CardContent className="h-[250px] w-full">
+                            <ResponsiveContainer>
+                                  <BarChart data={leadScoreDistribution}>
+                                      <CartesianGrid strokeDasharray="3 3" />
+                                      <XAxis dataKey="name" />
+                                      <YAxis />
+                                      <Tooltip />
+                                      <Bar dataKey="count" fill="#8884d8" />
+                                  </BarChart>
+                              </ResponsiveContainer>
+                          </CardContent>
+                      </Card>
+                      <Card>
+                          <CardHeader>
+                              <CardTitle>Lead Status Distribution</CardTitle>
+                          </CardHeader>
+                          <CardContent className="h-[250px] w-full">
+                            <ResponsiveContainer>
+                                  <PieChart>
+                                      <Pie data={leadStatusDistribution} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                                          {leadStatusDistribution.map((entry, index) => (
+                                              <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                                          ))}
+                                      </Pie>
+                                      <Tooltip />
+                                      <Legend />
+                                  </PieChart>
+                              </ResponsiveContainer>
+                          </CardContent>
+                      </Card>
+                    </>
+                  )}
                 </div>
             </CardContent>
           </Card>
