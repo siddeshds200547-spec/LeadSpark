@@ -5,10 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Header } from '@/app/components/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowRight, AlertCircle, Search } from 'lucide-react';
+import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
-import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -28,8 +27,8 @@ function AnalysisDisplay() {
       const performAnalysis = async () => {
         try {
           const result = await getUrlAnalysis({ url });
-          if (result.recommendedAction.includes('error')) {
-            setError(result.recommendedAction);
+          if (result.conversionInsight.includes('error')) {
+            setError(result.conversionInsight);
             setAnalysis(null);
           } else {
             setAnalysis(result);
@@ -83,48 +82,51 @@ function AnalysisDisplay() {
         <CardHeader>
           <CardTitle>Analysis for: <span className="text-primary">{url}</span></CardTitle>
           <CardDescription>
-            AI-generated insights for the submitted URL.
+            AI-generated lead insights for the submitted URL.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Lead Potential Score</CardDescription>
-                <CardTitle className="text-4xl">{analysis.leadPotential.overallScore}</CardTitle>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-xs text-muted-foreground">
-                  Conversion Probability: {analysis.leadPotential.conversionProbability}%
-                </div>
+                <div className="text-2xl font-bold">{analysis.totalLeads}</div>
+                <p className="text-xs text-muted-foreground">Estimated potential contacts</p>
               </CardContent>
             </Card>
-             <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Recommended Action</CardDescription>
-                <CardTitle className="text-lg leading-tight flex items-start gap-2 pt-2">
-                  <ArrowRight className="h-5 w-5 text-primary flex-shrink-0 mt-1" /> 
-                  <span>{analysis.recommendedAction}</span>
-                </CardTitle>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Average Score</CardTitle>
+                <Star className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{analysis.averageScore}/100</div>
+                 <p className="text-xs text-muted-foreground">Overall lead quality</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Hot Leads</CardTitle>
+                <Flame className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{analysis.hotLeads}</div>
+                <p className="text-xs text-muted-foreground">High-priority contacts</p>
+              </CardContent>
             </Card>
           </div>
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Identified Pain Points</h3>
-            <div className="flex flex-wrap gap-2">
-              {analysis.painPoints.length > 0 ? analysis.painPoints.map((point, i) => (
-                <Badge key={i} variant="secondary">{point}</Badge>
-              )) : <p className="text-sm text-muted-foreground">No specific pain points identified.</p>}
-            </div>
-          </div>
-          <div>
-             <h3 className="text-lg font-semibold mb-2">Technology Stack</h3>
-             <div className="flex flex-wrap gap-2">
-              {analysis.technologyStack.length > 0 ? analysis.technologyStack.map((tech, i) => (
-                <Badge key={i} variant="outline">{tech}</Badge>
-              )) : <p className="text-sm text-muted-foreground">No technologies identified.</p>}
-            </div>
-          </div>
+          <Card>
+            <CardHeader className="pb-2">
+                <CardDescription className="flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Conversion Insight</CardDescription>
+                <CardTitle className="text-lg leading-tight pt-1">
+                  {analysis.conversionInsight}
+                </CardTitle>
+              </CardHeader>
+          </Card>
+          
            <Button asChild variant="secondary" className="mt-4">
              <Link href="/url-analyser">
                 <Search className="mr-2 h-4 w-4" />

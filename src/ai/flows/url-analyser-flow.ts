@@ -18,13 +18,10 @@ const UrlAnalyserInputSchema = z.object({
 export type UrlAnalyserInput = z.infer<typeof UrlAnalyserInputSchema>;
 
 const UrlAnalyserOutputSchema = z.object({
-  leadPotential: z.object({
-    overallScore: z.number().min(0).max(100).describe('A score from 0-100 representing the lead potential.'),
-    conversionProbability: z.number().min(0).max(100).describe('The estimated probability of conversion as a percentage.'),
-  }),
-  recommendedAction: z.string().describe('The single most important next action to take with this lead.'),
-  painPoints: z.array(z.string()).describe('A list of potential pain points or challenges the company might be facing.'),
-  technologyStack: z.array(z.string()).describe('A list of technologies identified on the website.'),
+  totalLeads: z.number().describe('The estimated total number of potential leads or contacts that can be generated from this company/website.'),
+  averageScore: z.number().min(0).max(100).describe('An average lead score representing the overall quality of the leads from this source.'),
+  hotLeads: z.number().describe('The estimated number of high-priority "hot leads" that are ready for immediate engagement.'),
+  conversionInsight: z.string().describe('A key insight or piece of advice on how to best approach converting these leads.'),
 });
 export type UrlAnalyserOutput = z.infer<typeof UrlAnalyserOutputSchema>;
 
@@ -57,15 +54,14 @@ const prompt = ai.definePrompt({
   name: 'urlAnalyserPrompt',
   input: { schema: z.object({ textContent: z.string() }) },
   output: { schema: UrlAnalyserOutputSchema },
-  prompt: `You are a world-class marketing and sales analyst. Your task is to analyze the text content of a company's website to assess its potential as a sales lead for a B2B SaaS company that provides AI-powered marketing automation tools.
+  prompt: `You are a world-class marketing and sales analyst. Your task is to analyze the text content of a company's website to assess its potential for generating sales leads for a B2B SaaS company.
 
-Based on the website text provided below, evaluate the company and provide the requested analysis.
+Based on the website text provided, you must estimate the following metrics. Be creative and infer these values based on the language, industry, and apparent size of the company.
 
-- **Lead Potential Score (0-100):** How strong of a fit is this company? Consider factors like industry, apparent company size/maturity, and whether their business model could benefit from marketing automation. High scores for companies in tech, e-commerce, or marketing-heavy industries.
-- **Conversion Probability (0-100%):** Estimate the likelihood of converting this lead. This should correlate with the score but also factor in any language suggesting they are growth-focused, hiring, or expanding.
-- **Recommended Action:** What is the immediate, single next step? (e.g., "Send targeted email sequence about scaling customer engagement," "Schedule discovery call to discuss lead nurturing," "Add to cold outreach campaign for webinar on AI in marketing").
-- **Identified Pain Points:** Based on their website language (e.g., "struggling to reach customers," "improve our marketing"), what business challenges are they likely facing?
-- **Technology Stack:** Identify any mentioned technologies, platforms, or integrations (e.g., Shopify, Salesforce, HubSpot, etc.). If none are mentioned, provide an empty array.
+- **Total Leads:** Based on the company's description, how many potential individual contacts or leads could you reasonably expect to engage with at this company? (e.g., a small startup might be 1-5, a large enterprise could be 50+).
+- **Average Lead Score (0-100):** What is the average quality of a lead from this company? A high score means they are a great fit for our B2B SaaS product. Consider factors like their industry, stated goals, and business model.
+- **Hot Leads:** Of the total leads, how many would you classify as "hot leads" - individuals or departments that seem to have an immediate need or high potential for conversion?
+- **Conversion Insight:** Provide one single, actionable sentence of advice on the best way to approach and convert the leads from this company.
 
 Analyze the following website content:
 ---
