@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, LogOut, User as UserIcon } from 'lucide-react';
+import { Link2, LogOut, User as UserIcon } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,9 +35,9 @@ export function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <Sparkles className="h-7 w-7 text-primary" />
+            <Link2 className="h-7 w-7 text-primary" />
             <h1 className="text-2xl font-bold text-foreground">
-              LeadSpark
+              URL Analyser
             </h1>
           </Link>
 

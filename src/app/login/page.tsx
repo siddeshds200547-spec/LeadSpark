@@ -1,5 +1,5 @@
 import { LoginForm } from '@/app/components/login-form';
-import { Sparkles } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -8,9 +8,9 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center">
             <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="h-8 w-8 text-primary" />
+                <Link2 className="h-8 w-8 text-primary" />
                 <h1 className="text-3xl font-bold text-foreground">
-                LeadSpark
+                URL Analyser
                 </h1>
             </div>
           <h2 className="mt-2 text-center text-2xl font-bold tracking-tight text-foreground">
