@@ -46,12 +46,6 @@ export function Header() {
              {user && (
               <nav className="hidden md:flex gap-4">
                 <Button variant="ghost" asChild>
-                  <Link href="/">
-                    <LayoutDashboard className="mr-2 h-4 w-4" />
-                    Dashboard
-                  </Link>
-                </Button>
-                <Button variant="ghost" asChild>
                   <Link href="/url-analyser">
                     <Search className="mr-2 h-4 w-4" />
                     URL Analyser
@@ -71,11 +65,7 @@ export function Header() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-56" align="end" forceMount>
-                       <DropdownMenuItem onClick={() => router.push('/')} className="md:hidden">
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        <span>Dashboard</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => router.push('/url-analyser')} className="md:hidden">
+                       <DropdownMenuItem onClick={() => router.push('/url-analyser')} className="md:hidden">
                         <Search className="mr-2 h-4 w-4" />
                         <span>URL Analyser</span>
                       </DropdownMenuItem>

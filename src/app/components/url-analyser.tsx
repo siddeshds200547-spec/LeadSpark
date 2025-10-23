@@ -4,12 +4,13 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search, LayoutDashboard } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 
@@ -20,6 +21,7 @@ const formSchema = z.object({
 export function UrlAnalyser() {
   const [analysis, setAnalysis] = React.useState<UrlAnalyserOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -54,6 +56,7 @@ export function UrlAnalyser() {
                 render={({ field }) => (
                   <FormItem className="flex-grow">
                     <FormLabel className="sr-only">URL</FormLabel>
+
                     <FormControl>
                       <Input placeholder="https://example.com" {...field} />
                     </FormControl>
@@ -106,6 +109,12 @@ export function UrlAnalyser() {
               </div>
             </div>
           </CardContent>
+          <CardFooter>
+            <Button onClick={() => router.push('/')}>
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              View Dashboard
+            </Button>
+          </CardFooter>
         </Card>
       )}
     </div>
