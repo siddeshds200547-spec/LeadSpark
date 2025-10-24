@@ -5,14 +5,19 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Header } from '@/app/components/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake, BarChart, Workflow, PlayCircle } from 'lucide-react';
+import { Loader2, ArrowRight, AlertCircle, Search, Users, Star, Flame, Lightbulb, Thermometer, Snowflake, BarChart, Workflow, PlayCircle, Code } from 'lucide-react';
 import { getUrlAnalysis } from '@/app/actions/analyse-url';
 import type { UrlAnalyserOutput } from '@/ai/flows/url-analyser-flow';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { useToast } from "@/hooks/use-toast";
-
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 function AnalysisDisplay() {
   const searchParams = useSearchParams();
@@ -194,7 +199,7 @@ function AnalysisDisplay() {
                 </Card>
 
             </div>
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 flex flex-col gap-6">
                  <Card>
                     <CardHeader>
                         <CardTitle>Lead Distribution</CardTitle>
@@ -219,6 +224,23 @@ function AnalysisDisplay() {
                             </ResponsiveContainer>
                         </div>
                     </CardContent>
+                </Card>
+                <Card>
+                    <Accordion type="single" collapsible>
+                      <AccordionItem value="item-1" className="border-none">
+                        <AccordionTrigger className="p-6">
+                          <div className="flex items-center gap-2">
+                             <Code className="h-5 w-5" />
+                            <span className="font-semibold">Raw AI Output</span>
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="p-6 pt-0">
+                          <pre className="bg-muted text-muted-foreground p-4 rounded-lg text-xs overflow-x-auto">
+                            {JSON.stringify(analysis, null, 2)}
+                          </pre>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
                 </Card>
             </div>
         </div>
